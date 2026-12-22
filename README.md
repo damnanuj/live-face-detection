@@ -4,6 +4,8 @@ Real-time selfie checks for ID and visa photos. The camera feed is checked
 frame by frame in the browser with MediaPipe, and the photo can only be taken
 once every check passes. Nothing is uploaded.
 
+**Live demo:** https://live-face-detection-damnanuj.vercel.app
+
 ![Live camera](docs/screenshots/1-live.jpg)
 
 ## What it checks
