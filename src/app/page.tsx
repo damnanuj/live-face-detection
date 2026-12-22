@@ -3,6 +3,7 @@
 import { useState } from "react";
 import LiveSelfieCamera from "@/components/LiveSelfieCamera";
 import SelfiePreview from "@/components/SelfiePreview";
+import SelfieUpload from "@/components/SelfieUpload";
 
 interface Result {
   image: string;
@@ -35,7 +36,17 @@ export default function Home() {
             onRetake={() => setResult(null)}
           />
         ) : (
-          <LiveSelfieCamera onCapture={(image) => setResult({ image, issues: [] })} />
+          <div className="flex flex-col items-center gap-6">
+            <LiveSelfieCamera onCapture={(image) => setResult({ image, issues: [] })} />
+
+            <div className="flex w-full items-center gap-4 text-sm text-zinc-400">
+              <span className="h-px flex-1 bg-zinc-200" />
+              OR
+              <span className="h-px flex-1 bg-zinc-200" />
+            </div>
+
+            <SelfieUpload onResult={(image, issues) => setResult({ image, issues })} />
+          </div>
         )}
       </section>
     </main>
