@@ -1,0 +1,62 @@
+import {
+  FaceLandmarker,
+  FilesetResolver,
+  ImageClassifier,
+  type WasmFileset,
+} from "@mediapipe/tasks-vision";
+
+type Mode = "VIDEO" | "IMAGE";
+
+// Pin the wasm runtime to the installed package version.
+const WASM_URL = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0/wasm";
+
+const FACE_MODEL =
+  "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
+
+// EfficientNet-Lite0 is trained on ImageNet, which has a "sunglasses" class.
+const CLASSIFIER_MODEL =
+  "https://storage.googleapis.com/mediapipe-models/image_classifier/efficientnet_lite0/float32/1/efficientnet_lite0.tflite";
+
+let fileset: Promise<WasmFileset> | null = null;
+const landmarkers = new Map<Mode, Promise<FaceLandmarker>>();
+const classifiers = new Map<Mode, Promise<ImageClassifier>>();
+
+function getFileset() {
+  fileset ??= FilesetResolver.forVisionTasks(WASM_URL);
+  return fileset;
+}
+
+export function getFaceLandmarker(mode: Mode): Promise<FaceLandmarker> {
+  if (!landmarkers.has(mode)) {
+    landmarkers.set(
+      mode,
+      getFileset().then((vision) =>
+        FaceLandmarker.createFromOptions(vision, {
+          baseOptions: { modelAssetPath: FACE_MODEL, delegate: "GPU" },
+          runningMode: mode,
+          numFaces: mode === "VIDEO" ? 2 : 5,
+          minFaceDetectionConfidence: 0.7,
+          minFacePresenceConfidence: 0.5,
+          outputFaceBlendshapes: true,
+        })
+      )
+    );
+  }
+  return landmarkers.get(mode)!;
+}
+
+export function getImageClassifier(mode: Mode): Promise<ImageClassifier> {
+  if (!classifiers.has(mode)) {
+    classifiers.set(
+      mode,
+      getFileset().then((vision) =>
+        ImageClassifier.createFromOptions(vision, {
+          baseOptions: { modelAssetPath: CLASSIFIER_MODEL, delegate: "GPU" },
+          runningMode: mode,
+          maxResults: 3,
+        })
+      )
+    );
+  }
+  return classifiers.get(mode)!;
+}
