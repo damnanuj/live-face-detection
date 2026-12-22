@@ -4,7 +4,7 @@ Real-time selfie checks for ID and visa photos. The camera feed is checked
 frame by frame in the browser with MediaPipe, and the photo can only be taken
 once every check passes. Nothing is uploaded.
 
-![Live camera](docs/screenshots/1-live.png)
+![Live camera](docs/screenshots/1-live.jpg)
 
 ## What it checks
 
@@ -38,7 +38,7 @@ checks on the still image.
 The photo is shown with a clear verdict. If something is wrong, each problem is
 listed so you know what to change. You can retake it or download it.
 
-![Result](docs/screenshots/3-result.png)
+![Result](docs/screenshots/3-result.jpg)
 
 ## How it works
 
@@ -70,7 +70,8 @@ Open http://localhost:3000 and allow camera access. The camera only works on
 
 ## Note
 
-The screenshots use a simulated camera, so no real face is shown.
+The face in the screenshots is a photo taken from the internet, held up to the
+camera to show how the app works.
 
 ## Author
 
