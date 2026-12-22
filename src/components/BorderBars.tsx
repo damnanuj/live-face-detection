@@ -1,3 +1,5 @@
+import { memo } from "react";
+
 interface Props {
   radius: number;
   valid: boolean;
@@ -5,7 +7,7 @@ interface Props {
 }
 
 // Ring of thin bars around the camera circle; turns green when the selfie is valid.
-export default function BorderBars({ radius, valid, bars = 160 }: Props) {
+function BorderBars({ radius, valid, bars = 160 }: Props) {
   const barWidth = 22;
   const barHeight = 1.5;
 
@@ -37,3 +39,6 @@ export default function BorderBars({ radius, valid, bars = 160 }: Props) {
     </>
   );
 }
+
+// 160 bars: skip re-rendering unless the size or state changes.
+export default memo(BorderBars);

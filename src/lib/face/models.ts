@@ -19,7 +19,7 @@ const CLASSIFIER_MODEL =
 
 let fileset: Promise<WasmFileset> | null = null;
 const landmarkers = new Map<Mode, Promise<FaceLandmarker>>();
-const classifiers = new Map<Mode, Promise<ImageClassifier>>();
+let classifier: Promise<ImageClassifier> | null = null;
 
 // The wasm runtime logs normal INFO lines through console.error,
 // which the Next.js dev overlay reports as errors. Drop only those.
@@ -59,18 +59,14 @@ export function getFaceLandmarker(mode: Mode): Promise<FaceLandmarker> {
   return landmarkers.get(mode)!;
 }
 
-export function getImageClassifier(mode: Mode): Promise<ImageClassifier> {
-  if (!classifiers.has(mode)) {
-    classifiers.set(
-      mode,
-      getFileset().then((vision) =>
-        ImageClassifier.createFromOptions(vision, {
-          baseOptions: { modelAssetPath: CLASSIFIER_MODEL, delegate: "GPU" },
-          runningMode: mode,
-          maxResults: 3,
-        })
-      )
-    );
-  }
-  return classifiers.get(mode)!;
+// Runs on small eye crops, so one IMAGE-mode instance serves live and upload.
+export function getImageClassifier(): Promise<ImageClassifier> {
+  classifier ??= getFileset().then((vision) =>
+    ImageClassifier.createFromOptions(vision, {
+      baseOptions: { modelAssetPath: CLASSIFIER_MODEL, delegate: "GPU" },
+      runningMode: "IMAGE",
+      maxResults: 5,
+    })
+  );
+  return classifier;
 }

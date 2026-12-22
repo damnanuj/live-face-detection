@@ -1,7 +1,6 @@
 import type {
   Classifications,
   FaceLandmarkerResult,
-  ImageClassifierResult,
   NormalizedLandmark,
 } from "@mediapipe/tasks-vision";
 
@@ -82,18 +81,11 @@ function areEyesOpen(lm: NormalizedLandmark[], blendshapes?: Classifications) {
   );
 }
 
-function hasSunglasses(result?: ImageClassifierResult) {
-  const categories = result?.classifications?.[0]?.categories ?? [];
-  return categories.some(
-    (c) => c.categoryName.toLowerCase().includes("sunglass") && c.score > 0.2
-  );
-}
-
 export function analyzeFace(
   faces: FaceLandmarkerResult,
-  classes: ImageClassifierResult | undefined,
   width: number,
-  height: number
+  height: number,
+  isWearingGlasses: boolean
 ): FaceChecks {
   const faceCount = faces.faceLandmarks?.length ?? 0;
   const lm = faces.faceLandmarks?.[0];
@@ -113,7 +105,7 @@ export function analyzeFace(
     isFaceCentered: isFaceCentered(lm, width / (height || 1)),
     isLookingStraight: isLookingStraight(lm),
     areEyesOpen: areEyesOpen(lm, faces.faceBlendshapes?.[0]),
-    isWearingGlasses: hasSunglasses(classes),
+    isWearingGlasses,
   };
 }
 
@@ -121,7 +113,7 @@ export function analyzeFace(
 export function getGuidance(c: FaceChecks): Guidance {
   if (c.faceCount === 0) return { message: "No face detected", isValid: false };
   if (c.faceCount > 1) return { message: "Multiple faces detected", isValid: false };
-  if (c.isWearingGlasses) return { message: "Remove sunglasses", isValid: false };
+  if (c.isWearingGlasses) return { message: "Please remove your glasses", isValid: false };
   if (!c.isFaceCentered) return { message: "Move your face to the centre", isValid: false };
   if (!c.isLookingStraight) return { message: "Look straight into the camera", isValid: false };
   if (!c.areEyesOpen) return { message: "Keep your eyes open", isValid: false };
@@ -132,7 +124,7 @@ export function listIssues(c: FaceChecks): string[] {
   const issues: string[] = [];
   if (c.faceCount === 0) return ["No face detected"];
   if (c.faceCount > 1) issues.push("Multiple faces detected");
-  if (c.isWearingGlasses) issues.push("Remove sunglasses");
+  if (c.isWearingGlasses) issues.push("Glasses detected, please remove them");
   if (!c.isFaceCentered) issues.push("Face is not centred");
   if (!c.isLookingStraight) issues.push("Not looking straight");
   if (!c.areEyesOpen) issues.push("Eyes look closed");

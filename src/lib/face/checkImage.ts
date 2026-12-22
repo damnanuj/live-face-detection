@@ -1,4 +1,5 @@
 import { analyzeFace, type FaceChecks } from "./analyze";
+import { measureGlasses } from "./glasses";
 import { getFaceLandmarker, getImageClassifier } from "./models";
 
 function loadImage(src: string): Promise<HTMLImageElement> {
@@ -15,10 +16,15 @@ export async function checkImage(src: string): Promise<FaceChecks> {
   const [img, landmarker, classifier] = await Promise.all([
     loadImage(src),
     getFaceLandmarker("IMAGE"),
-    getImageClassifier("IMAGE"),
+    getImageClassifier(),
   ]);
 
+  const w = img.naturalWidth;
+  const h = img.naturalHeight;
   const faces = landmarker.detect(img);
-  const classes = classifier.classify(img);
-  return analyzeFace(faces, classes, img.naturalWidth, img.naturalHeight);
+  const lm = faces.faceLandmarks?.[0];
+
+  // No smoothing for a single photo, so use a plain 50% cut-off.
+  const glasses = lm ? measureGlasses(img, lm, w, h, classifier).score >= 0.5 : false;
+  return analyzeFace(faces, w, h, glasses);
 }

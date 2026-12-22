@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import BorderBars from "./BorderBars";
 import ChecksList from "./ChecksList";
 import { useCamera } from "@/hooks/useCamera";
@@ -21,14 +21,26 @@ function useCircleSize() {
   return size;
 }
 
+// Add ?debug to the URL to see the raw glasses scores.
+const noop = () => () => {};
+function useDebugFlag() {
+  return useSyncExternalStore(
+    noop,
+    () => new URLSearchParams(window.location.search).has("debug"),
+    () => false
+  );
+}
+
 export default function LiveSelfieCamera({ onCapture }: Props) {
   const size = useCircleSize();
   const inner = size - 50;
 
   const { videoRef, facing, flip, ready, error } = useCamera();
-  const { modelsReady, modelError, checks, guidance } = useLiveFaceDetection(
+  const debug = useDebugFlag();
+  const { modelsReady, modelError, checks, guidance, glassesDebug } = useLiveFaceDetection(
     videoRef,
-    ready
+    ready,
+    debug
   );
 
   const status = error || modelError || (!ready ? "Starting camera" : guidance.message);
@@ -87,6 +99,15 @@ export default function LiveSelfieCamera({ onCapture }: Props) {
       </div>
 
       <ChecksList checks={checks} />
+
+      {debug && glassesDebug && (
+        <pre className="rounded-lg bg-zinc-900 px-3 py-2 font-mono text-xs text-zinc-100">
+          {`bridge     ${glassesDebug.bridge.toFixed(3)}
+sunglasses ${glassesDebug.sunglasses.toFixed(3)}
+score      ${glassesDebug.score.toFixed(2)}
+smoothed   ${glassesDebug.smoothed.toFixed(2)}`}
+        </pre>
+      )}
 
       <div className="flex gap-3">
         <button

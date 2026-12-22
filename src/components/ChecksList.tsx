@@ -5,7 +5,7 @@ const ROWS: { label: string; pass: (c: FaceChecks) => boolean }[] = [
   { label: "Face centred", pass: (c) => c.isFaceCentered },
   { label: "Looking straight", pass: (c) => c.isLookingStraight },
   { label: "Eyes open", pass: (c) => c.areEyesOpen },
-  { label: "No sunglasses", pass: (c) => c.faceCount > 0 && !c.isWearingGlasses },
+  { label: "No glasses", pass: (c) => c.faceCount > 0 && !c.isWearingGlasses },
 ];
 
 export default function ChecksList({ checks }: { checks: FaceChecks | null }) {
