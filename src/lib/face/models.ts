@@ -21,7 +21,21 @@ let fileset: Promise<WasmFileset> | null = null;
 const landmarkers = new Map<Mode, Promise<FaceLandmarker>>();
 const classifiers = new Map<Mode, Promise<ImageClassifier>>();
 
+// The wasm runtime logs normal INFO lines through console.error,
+// which the Next.js dev overlay reports as errors. Drop only those.
+let consoleFiltered = false;
+function filterWasmInfoLogs() {
+  if (consoleFiltered || typeof window === "undefined") return;
+  consoleFiltered = true;
+  const original = console.error.bind(console);
+  console.error = (...args: unknown[]) => {
+    if (typeof args[0] === "string" && args[0].startsWith("INFO:")) return;
+    original(...args);
+  };
+}
+
 function getFileset() {
+  filterWasmInfoLogs();
   fileset ??= FilesetResolver.forVisionTasks(WASM_URL);
   return fileset;
 }
