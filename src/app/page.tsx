@@ -24,7 +24,7 @@ export default function Home() {
         </h1>
         <p className="max-w-xl text-zinc-600">
           Real-time selfie quality checks for ID and visa photos: one face,
-          centred, looking straight, eyes open and no sunglasses.
+          right distance, centred, looking straight, eyes open and no glasses.
         </p>
       </header>
 

@@ -102,7 +102,10 @@ export default function LiveSelfieCamera({ onCapture }: Props) {
 
       {debug && glassesDebug && (
         <pre className="rounded-lg bg-zinc-900 px-3 py-2 font-mono text-xs text-zinc-100">
-          {`bridge     ${glassesDebug.bridge.toFixed(3)}
+          {`pitch      ${glassesDebug.pitch.toFixed(1)}
+yaw        ${glassesDebug.yaw.toFixed(1)}
+face size  ${glassesDebug.faceSize.toFixed(2)}
+bridge     ${glassesDebug.bridge.toFixed(3)}
 sunglasses ${glassesDebug.sunglasses.toFixed(3)}
 score      ${glassesDebug.score.toFixed(2)}
 smoothed   ${glassesDebug.smoothed.toFixed(2)}`}

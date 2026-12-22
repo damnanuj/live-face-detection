@@ -52,6 +52,7 @@ export function getFaceLandmarker(mode: Mode): Promise<FaceLandmarker> {
           minFaceDetectionConfidence: 0.7,
           minFacePresenceConfidence: 0.5,
           outputFaceBlendshapes: true,
+          outputFacialTransformationMatrixes: true,
         })
       )
     );

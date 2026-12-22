@@ -8,8 +8,9 @@ capture. Everything runs on-device with MediaPipe, no images are uploaded.
 - Live camera feed in a circular frame that turns green when the selfie is valid
 - Checks on every frame:
   - exactly one face in view
+  - right distance: asks to move back or come closer
   - face centred in the frame
-  - looking straight (head yaw and pitch from face landmarks)
+  - looking straight: head pitch and yaw within ±12° (from the face model's transform matrix)
   - eyes open (blendshape blink scores)
   - no glasses, including clear spectacles
 - Guidance message telling the user what to fix first

@@ -2,6 +2,7 @@ import type { FaceChecks } from "@/lib/face";
 
 const ROWS: { label: string; pass: (c: FaceChecks) => boolean }[] = [
   { label: "One face in view", pass: (c) => c.faceCount === 1 },
+  { label: "Good distance", pass: (c) => c.faceCount > 0 && c.distance === "ok" },
   { label: "Face centred", pass: (c) => c.isFaceCentered },
   { label: "Looking straight", pass: (c) => c.isLookingStraight },
   { label: "Eyes open", pass: (c) => c.areEyesOpen },

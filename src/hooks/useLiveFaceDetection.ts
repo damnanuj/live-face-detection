@@ -15,12 +15,15 @@ import {
 
 // The classifier is heavier than the frame-line check, so run it less often.
 const CLASSIFY_EVERY_MS = 300;
+// How long "move back" stays up after a too-close face disappears.
+const LOST_CLOSE_FACE_MS = 2000;
 // Debug readout refresh rate.
 const DEBUG_EVERY_MS = 200;
 
 const sameChecks = (a: FaceChecks | null, b: FaceChecks) =>
   !!a &&
   a.faceCount === b.faceCount &&
+  a.distance === b.distance &&
   a.isFaceCentered === b.isFaceCentered &&
   a.isLookingStraight === b.isLookingStraight &&
   a.areEyesOpen === b.areEyesOpen &&
@@ -28,6 +31,9 @@ const sameChecks = (a: FaceChecks | null, b: FaceChecks) =>
 
 export interface GlassesDebug extends GlassesSignals {
   smoothed: number;
+  faceSize: number;
+  pitch: number;
+  yaw: number;
 }
 
 export function useLiveFaceDetection(
@@ -68,6 +74,7 @@ export function useLiveFaceDetection(
     let lastDebug = 0;
     let sunglasses = 0;
     let prevChecks: FaceChecks | null = null;
+    let lastFaceAt = 0;
     const smoother = new GlassesSmoother();
 
     (async () => {
@@ -91,11 +98,12 @@ export function useLiveFaceDetection(
         const lm = faces.faceLandmarks?.[0];
 
         let glasses = false;
+        let signals: GlassesSignals | null = null;
         if (lm && faces.faceLandmarks.length === 1) {
           const runClassifier = now - lastClassify > CLASSIFY_EVERY_MS;
           if (runClassifier) lastClassify = now;
 
-          const signals = measureGlasses(
+          signals = measureGlasses(
             video,
             lm,
             w,
@@ -105,16 +113,19 @@ export function useLiveFaceDetection(
           );
           sunglasses = signals.sunglasses;
           glasses = smoother.update(signals.score);
-
-          if (debug && now - lastDebug > DEBUG_EVERY_MS) {
-            lastDebug = now;
-            setGlassesDebug({ ...signals, smoothed: smoother.smoothed });
-          }
         } else {
           smoother.reset();
         }
 
-        const next = analyzeFace(faces, w, h, glasses);
+        if (lm) lastFaceAt = now;
+        const recentlySeen = now - lastFaceAt < LOST_CLOSE_FACE_MS;
+        const prevDistance = lm || recentlySeen ? (prevChecks?.distance ?? "ok") : "ok";
+        const next = analyzeFace(faces, w, h, glasses, prevDistance);
+
+        if (debug && signals && now - lastDebug > DEBUG_EVERY_MS) {
+          lastDebug = now;
+          setGlassesDebug({ ...signals, smoothed: smoother.smoothed, faceSize: next.faceSize, pitch: next.pitch, yaw: next.yaw });
+        }
         // Only re-render when a check actually flips.
         if (!sameChecks(prevChecks, next)) {
           prevChecks = next;
